@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マリオ風ゲーム</title>
+<style>
+  body { margin:0; overflow:hidden; background:#87CEEB; }
+  canvas { display:block; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let gravity = 0.6;
+
+const player = {
+  x: 100,
+  y: 0,
+  w: 40,
+  h: 40,
+  dx: 0,
+  dy: 0,
+  speed: 5,
+  jump: -12,
+  grounded: false
+};
+
+const ground = {
+  x: 0,
+  y: canvas.height - 60,
+  w: canvas.width,
+  h: 60
+};
+
+const keys = {};
+
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function update() {
+  // 左右移動
+  if (keys["ArrowRight"]) player.dx = player.speed;
+  else if (keys["ArrowLeft"]) player.dx = -player.speed;
+  else player.dx = 0;
+
+  // ジャンプ
+  if (keys[" "] && player.grounded) {
+    player.dy = player.jump;
+    player.grounded = false;
+  }
+
+  player.dy += gravity;
+  player.x += player.dx;
+  player.y += player.dy;
+
+  // 地面衝突
+  if (player.y + player.h > ground.y) {
+    player.y = ground.y - player.h;
+    player.dy = 0;
+    player.grounded = true;
+  }
+}
+
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // 地面
+  ctx.fillStyle = "#654321";
+  ctx.fillRect(ground.x, ground.y, ground.w, ground.h);
+
+  // プレイヤー
+  ctx.fillStyle = "red";
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+<
